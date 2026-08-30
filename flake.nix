@@ -33,6 +33,8 @@
               pkgs.gcc
               pkgs.ninja
 
+              pkgs.git
+              pkgs.coreutils
               pkgs.just
               pkgs.yq # Make sure yq resolves to python-yq.
               pkgs.fzf
@@ -42,7 +44,6 @@
               # -- Used by just_recipes and west_commands. Most systems already have them. --
               # pkgs.gawk
               # pkgs.unixtools.column
-              # pkgs.coreutils # cp, cut, echo, mkdir, sort, tail, tee, uniq, wc
               # pkgs.diffutils
               # pkgs.findutils # find, xargs
               # pkgs.gnugrep
@@ -50,6 +51,7 @@
             ];
 
           shellHook = ''
+            export PATH="${pkgs.git}/bin:${pkgs.coreutils}/bin:$PATH"
             export ZMK_BUILD_DIR=$(pwd)/.build;
             export ZMK_SRC_DIR=$(pwd)/zmk/app;
 
