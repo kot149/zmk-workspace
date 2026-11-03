@@ -18,7 +18,10 @@
   in {
     devShells = forAllSystems (
       system: let
-        pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "adafruit-nrfutil";
+        };
         zephyr = zephyr-nix.packages.${system};
         keymap_drawer = pkgs.python3Packages.callPackage ./nix/keymap-drawer.nix {};
       in {
@@ -38,6 +41,8 @@
               pkgs.fzf
 
               keymap_drawer
+
+              pkgs.adafruit-nrfutil # Creates BLE DFU packages for `just flash --ble`.
 
               # -- Used by just_recipes and west_commands. Most systems already have them. --
               # pkgs.gawk

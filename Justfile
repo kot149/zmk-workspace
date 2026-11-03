@@ -48,6 +48,9 @@ _build_single $board $shield $snippet $artifact *west_args:
     else
         mkdir -p "{{ out }}" && cp "$build_dir/zephyr/zmk.bin" "{{ out }}/$artifact_fs.bin"
     fi
+    if [[ -f "$build_dir/zephyr/zmk.hex" ]]; then
+        cp "$build_dir/zephyr/zmk.hex" "{{ out }}/$artifact_fs.hex"
+    fi
 
 # build firmware for matching targets
 build expr *west_args:
@@ -248,12 +251,15 @@ flash expr *args:
     #!/usr/bin/env bash
     set -euo pipefail
 
-    # Check if -r option is provided
+    # Check if -r / --ble options are provided
     rebuild=false
+    ble=false
     build_args=()
     for arg in {{ args }}; do
         if [[ "$arg" == "-r" ]]; then
             rebuild=true
+        elif [[ "$arg" == "--ble" ]]; then
+            ble=true
         else
             build_args+=("$arg")
         fi
@@ -280,6 +286,26 @@ flash expr *args:
         artifact_name="${shield:+${shield// /+}-}${board}"
     fi
     artifact_fs="${artifact_name//\//-}"
+
+    # Flash over BLE DFU of the Adafruit nRF52 bootloader (e.g. via zmk-feature-blueboot)
+    if [[ "$ble" == "true" ]]; then
+        hex_path="{{ out }}/$artifact_fs.hex"
+        zip_path="{{ out }}/$artifact_fs.zip"
+        if [[ ! -f "$hex_path" ]]; then
+            echo "Firmware file '$hex_path' not found. Please build it first with 'just build \"{{ expr }}\"'." >&2
+            exit 1
+        fi
+        if ! grep -q -i "Microsoft" /proc/version; then
+            echo "Flashing over BLE is only supported on WSL." >&2
+            exit 1
+        fi
+        # SoftDevice S140 7.3.0 (0x0123), same as zmk-feature-blueboot's default
+        adafruit-nrfutil dfu genpkg --dev-type 0x0052 --sd-req 0x0123 --application "$hex_path" "$zip_path"
+        echo "Flashing '$zip_path' over BLE..."
+        powershell.exe -ExecutionPolicy Bypass -File flash-ble.ps1 -ZipFile "$(wslpath -w "$zip_path")"
+        exit 0
+    fi
+
     uf2_file="$artifact_fs.uf2"
     uf2_path="{{ out }}/$uf2_file"
 

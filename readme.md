@@ -47,6 +47,10 @@ Difference from urob's zmk-config:
    ```sh
    just flash [target] -r
    ```
+   On WSL, `--ble` flashes over Bluetooth instead of USB, for boards with the Adafruit nRF52 bootloader and [zmk-feature-blueboot](https://github.com/te9no/zmk-feature-blueboot). Run the command, then press `&blueboot` on the target half.
+   ```sh
+   just flash [target] --ble
+   ```
 7. Draw keymap
    ```sh
    just draw

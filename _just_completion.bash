@@ -81,6 +81,10 @@ _just_completion() {
                 else
                     options="-r"
                 fi
+                if [[ ! " ${COMP_WORDS[*]} " =~ " --ble " ]]; then
+                    options="$options
+--ble"
+                fi
             fi
 
             if [[ -n "$options" ]]; then
