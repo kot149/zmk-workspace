@@ -34,6 +34,7 @@ Difference from urob's zmk-config:
    just init config
    ```
    You can omit the config name to use fzf to select the config.
+   Run `just current` to show the current west workspace configuration.
 5. Build
    ```sh
    just build [target]

@@ -111,6 +111,10 @@ init *config_path:
     west update --fetch-opt=--filter=blob:none
     west zephyr-export
 
+# show the current west workspace configuration
+current:
+    @west config --local --list
+
 # list build targets
 list:
     @just _parse_targets all | sed 's/,*$//' | sort | column
